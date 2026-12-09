@@ -1,0 +1,194 @@
+﻿@model global::XS.Models.XS
+@{
+    ViewData["Title"] = "Tính tiền";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <!-- Link đầy đủ Bootstrap 5 và Bootstrap Icons -->
+    <link href="https://jsdelivr.net" rel="stylesheet">
+    <link href="https://jsdelivr.net" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f6f9;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            margin: 0;
+        }
+
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            min-height: 100vh;
+            box-shadow: 0 0 10px rgba(0,0,0,0.08);
+        }
+
+        .top-tabs {
+            display: flex;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+            .top-tabs .tab-item {
+                flex: 1;
+                text-align: center;
+                padding: 14px 0;
+                color: #212529;
+                font-size: 1.3rem;
+                border-right: 1px solid #dee2e6;
+                cursor: pointer;
+                text-decoration: none;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+                .top-tabs .tab-item:last-child {
+                    border-right: none;
+                }
+
+                .top-tabs .tab-item.active {
+                    border-bottom: 3px solid #0077b6;
+                    background-color: #ffffff;
+                    color: #0077b6;
+                }
+
+        .form-label {
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+            display: block;
+        }
+
+        .action-link {
+            font-weight: 400;
+            color: #6c757d;
+            text-decoration: underline;
+            margin-left: 12px;
+            font-size: 0.9rem;
+        }
+
+            .action-link:hover {
+                color: #0d6efd;
+            }
+
+        .form-control, .form-select {
+            border: 1px solid #adb5bd;
+            border-radius: 3px;
+            padding: 9px 12px;
+            font-size: 0.95rem;
+        }
+
+        .message-box {
+            border: 1px solid #adb5bd;
+            border-radius: 3px;
+            resize: none;
+            width: 100%;
+        }
+
+        .btn-primary-custom {
+            background-color: #0077b6;
+            border-color: #0077b6;
+            color: white;
+            font-weight: 600;
+            padding: 11px;
+            border-radius: 3px;
+            font-size: 1rem;
+        }
+
+            .btn-primary-custom:hover {
+                background-color: #005f92;
+                color: white;
+            }
+
+        .btn-secondary-custom {
+            background-color: #023e8a;
+            border-color: #023e8a;
+            color: white;
+            font-weight: 600;
+            padding: 11px;
+            border-radius: 3px;
+            font-size: 1rem;
+        }
+
+            .btn-secondary-custom:hover {
+                background-color: #012a5e;
+                color: white;
+            }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="top-tabs">
+            <a href="#" class="tab-item active"><i class="bi bi-plus-lg"></i></a>
+            <a href="#" class="tab-item"><i class="bi bi-image"></i></a>
+            <a href="#" class="tab-item"><i class="bi bi-list-ul"></i></a>
+            <a href="#" class="tab-item"><i class="bi bi-gear"></i></a>
+            <a href="#" class="tab-item"><i class="bi bi-box-arrow-right"></i></a>
+        </div>
+
+        <div class="p-3">
+            @if (!string.IsNullOrEmpty(Model?.KetQuaTinhTien))
+            {
+                <div class="alert alert-info py-2 px-3 mb-3" role="alert">
+                    @Model.KetQuaTinhTien
+                </div>
+            }
+
+            <form action="/Home/XS" method="post">
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label">Miền</label>
+                        <select class="form-select" asp-for="Mien">
+                            <option value="MN">Miền Nam</option>
+                            <option value="MT">Miền Trung</option>
+                            <option value="MB">Miền Bắc</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Ngày</label>
+                        <input type="date" class="form-control" asp-for="Ngay" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        Tên khách <a href="#" class="action-link">Thêm mới</a>
+                    </label>
+                    <select class="form-select" asp-for="TenKhach">
+                        <option value="beanh">beanh</option>
+                        <option value="khach2">Khách 2</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        Tin nhắn <a href="javascript:void(0)" class="action-link" onclick="xoaTinNhan()">Xóa tin nhắn</a>
+                    </label>
+                    <textarea asp-for="TinNhan" id="TinNhan" class="form-control message-box" rows="11"></textarea>
+                </div>
+
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" name="actionType" value="TinhTien" class="btn btn-primary-custom">Tính tiền</button>
+                    <button type="submit" name="actionType" value="LuuTinNhan" class="btn btn-secondary-custom">Lưu tin nhắn</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function xoaTinNhan() {
+            var txt = document.getElementById('TinNhan');
+            if (txt instanceof HTMLTextAreaElement) {
+                txt.value = '';
+                txt.focus();
+            }
+        }
+    </script>
+</body>
+</html>
