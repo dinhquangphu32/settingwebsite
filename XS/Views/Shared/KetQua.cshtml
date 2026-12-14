@@ -1,0 +1,26 @@
+﻿@{
+    ViewData["Title"] = "Kết Quả Xổ Số Trực Tiếp";
+    string mien = ViewBag.MienDangXem ?? "MN";
+    string linkNhung = mien switch
+    {
+        "MB" => "https://xsmn.mobi/truc-tiep-xsmb.html",
+        "MT" => "https://xsmn.mobi/truc-tiep-xsmt.html",
+        _ => "https://xsmn.mobi/truc-tiep-xsmn.html"
+    };
+}
+
+<div class="container mt-3" style="max-width: 900px;">
+    <!-- 3 Tab chuyển miền gọn nhẹ -->
+    <div class="d-flex justify-content-center mb-3">
+        <div class="btn-group shadow-sm" role="group">
+            <a asp-action="KetQua" asp-route-mien="MN" class="btn @(mien == "MN" ? "btn-warning fw-bold" : "btn-outline-secondary bg-white")">Miền Nam</a>
+            <a asp-action="KetQua" asp-route-mien="MT" class="btn @(mien == "MT" ? "btn-warning fw-bold" : "btn-outline-secondary bg-white")">Miền Trung</a>
+            <a asp-action="KetQua" asp-route-mien="MB" class="btn @(mien == "MB" ? "btn-warning fw-bold" : "btn-outline-secondary bg-white")">Miền Bắc</a>
+        </div>
+    </div>
+
+    <!-- Khung hiển thị trực tiếp trang xsmn.mobi -->
+    <div class="card shadow-sm overflow-hidden" style="height: 750px;">
+        <iframe src="@linkNhung" style="width: 100%; height: 100%; border: none;" title="Kết quả xổ số trực tiếp"></iframe>
+    </div>
+</div>

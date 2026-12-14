@@ -1,194 +1,180 @@
-﻿@model global::XS.Models.XS
+﻿@model XS
 @{
-    ViewData["Title"] = "Tính tiền";
-    Layout = null;
+    ViewData["Title"] = "Dò Kết Quả";
+    var danhSachTrung = ViewBag.DanhSachTrung as List<string>;
+    string mienHienTai = Model?.Mien ?? "MN";
+    string tenMienHienThi = mienHienTai == "MB" ? "Miền Bắc" : (mienHienTai == "MT" ? "Miền Trung" : "Miền Nam");
 }
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"]</title>
-    <!-- Link đầy đủ Bootstrap 5 và Bootstrap Icons -->
-    <link href="https://jsdelivr.net" rel="stylesheet">
-    <link href="https://jsdelivr.net" rel="stylesheet">
-    <style>
-        body {
-            background-color: #f4f6f9;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-            margin: 0;
+
+<div class="container mt-3" style="max-width: 520px;">
+    <div class="card p-3 shadow-sm border-0 rounded-3">
+        <h4 class="text-center fw-bold text-primary mb-3">Dò Kết Quả Xổ Số</h4>
+
+        <!-- Thông báo lỗi nếu có -->
+        @if (ViewBag.ThongBaoLoi != null)
+        {
+            <div class="alert alert-danger py-2 px-3 mb-3">@ViewBag.ThongBaoLoi</div>
         }
 
-        .app-container {
-            max-width: 480px;
-            margin: 0 auto;
-            background-color: #ffffff;
-            min-height: 100vh;
-            box-shadow: 0 0 10px rgba(0,0,0,0.08);
+        <!-- Hiển thị thông tin khách nếu trùng với danh sách bên Ghi Đơn -->
+        @if (ViewBag.KhachTimThay != null)
+        {
+            <div class="alert alert-info py-2 px-3 mb-3 fw-semibold">
+                @ViewBag.KhachTimThay
+            </div>
         }
 
-        .top-tabs {
-            display: flex;
-            background-color: #f8f9fa;
-            border-bottom: 1px solid #dee2e6;
-        }
-
-            .top-tabs .tab-item {
-                flex: 1;
-                text-align: center;
-                padding: 14px 0;
-                color: #212529;
-                font-size: 1.3rem;
-                border-right: 1px solid #dee2e6;
-                cursor: pointer;
-                text-decoration: none;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-            }
-
-                .top-tabs .tab-item:last-child {
-                    border-right: none;
-                }
-
-                .top-tabs .tab-item.active {
-                    border-bottom: 3px solid #0077b6;
-                    background-color: #ffffff;
-                    color: #0077b6;
-                }
-
-        .form-label {
-            font-weight: 700;
-            color: #212529;
-            margin-bottom: 6px;
-            font-size: 0.95rem;
-            display: block;
-        }
-
-        .action-link {
-            font-weight: 400;
-            color: #6c757d;
-            text-decoration: underline;
-            margin-left: 12px;
-            font-size: 0.9rem;
-        }
-
-            .action-link:hover {
-                color: #0d6efd;
-            }
-
-        .form-control, .form-select {
-            border: 1px solid #adb5bd;
-            border-radius: 3px;
-            padding: 9px 12px;
-            font-size: 0.95rem;
-        }
-
-        .message-box {
-            border: 1px solid #adb5bd;
-            border-radius: 3px;
-            resize: none;
-            width: 100%;
-        }
-
-        .btn-primary-custom {
-            background-color: #0077b6;
-            border-color: #0077b6;
-            color: white;
-            font-weight: 600;
-            padding: 11px;
-            border-radius: 3px;
-            font-size: 1rem;
-        }
-
-            .btn-primary-custom:hover {
-                background-color: #005f92;
-                color: white;
-            }
-
-        .btn-secondary-custom {
-            background-color: #023e8a;
-            border-color: #023e8a;
-            color: white;
-            font-weight: 600;
-            padding: 11px;
-            border-radius: 3px;
-            font-size: 1rem;
-        }
-
-            .btn-secondary-custom:hover {
-                background-color: #012a5e;
-                color: white;
-            }
-    </style>
-</head>
-<body>
-    <div class="app-container">
-        <div class="top-tabs">
-            <a href="#" class="tab-item active"><i class="bi bi-plus-lg"></i></a>
-            <a href="#" class="tab-item"><i class="bi bi-image"></i></a>
-            <a href="#" class="tab-item"><i class="bi bi-list-ul"></i></a>
-            <a href="#" class="tab-item"><i class="bi bi-gear"></i></a>
-            <a href="#" class="tab-item"><i class="bi bi-box-arrow-right"></i></a>
-        </div>
-
-        <div class="p-3">
-            @if (!string.IsNullOrEmpty(Model?.KetQuaTinhTien))
+        <!-- Kết quả dò số: TRÚNG hoặc KHÔNG TRÚNG -->
+        @if (ViewBag.DaDoXong == true)
+        {
+            if (danhSachTrung != null && danhSachTrung.Any())
             {
-                <div class="alert alert-info py-2 px-3 mb-3" role="alert">
-                    @Model.KetQuaTinhTien
+                <div class="alert alert-success border-success shadow-sm mb-3">
+                    <h5 class="fw-bold mb-2">🎉 CHÚC MỪNG - TRÚNG THƯỞNG (@danhSachTrung.Count LÔ)</h5>
+                    <ul class="mb-0 ps-3">
+                        @foreach (var dong in danhSachTrung)
+                        {
+                            <li>@Html.Raw(dong)</li>
+                        }
+                    </ul>
                 </div>
             }
-
-            <form action="/Home/XS" method="post">
-                <div class="row g-2 mb-3">
-                    <div class="col-6">
-                        <label class="form-label">Miền</label>
-                        <select class="form-select" asp-for="Mien">
-                            <option value="MN">Miền Nam</option>
-                            <option value="MT">Miền Trung</option>
-                            <option value="MB">Miền Bắc</option>
-                        </select>
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label">Ngày</label>
-                        <input type="date" class="form-control" asp-for="Ngay" />
-                    </div>
+            else
+            {
+                <div class="alert alert-secondary border-secondary text-center fw-bold py-3 mb-3">
+                    ❌ KHÔNG TRÚNG (Các số đã dò: @ViewBag.SoDaDo)
                 </div>
+            }
+        }
 
-                <div class="mb-3">
-                    <label class="form-label">
-                        Tên khách <a href="#" class="action-link">Thêm mới</a>
-                    </label>
-                    <select class="form-select" asp-for="TenKhach">
-                        <option value="beanh">beanh</option>
-                        <option value="khach2">Khách 2</option>
-                    </select>
+        <form asp-controller="ControllerXS" asp-action="Index" method="post">
+            <!-- Hàng 1: Chọn Miền (Dạng Button click mở Popup) & Ngày hiện tại -->
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <label class="form-label fw-bold">1. Chọn Miền <span class="text-danger">*</span></label>
+                    <input type="hidden" asp-for="Mien" id="inputMienDo" value="@mienHienTai" />
+                    <button type="button" class="form-select text-start fw-semibold bg-white" data-bs-toggle="modal" data-bs-target="#modalChonMienDo">
+                        <span id="hienThiMienDo">@tenMienHienThi</span>
+                    </button>
                 </div>
+                <div class="col-6">
+                    <label class="form-label fw-bold">Ngày dò (Hôm nay)</label>
+                    <input type="text" class="form-control bg-light fw-semibold" value="@DateTime.Now.ToString("dd/MM/yyyy")" readonly />
+                </div>
+            </div>
 
-                <div class="mb-3">
-                    <label class="form-label">
-                        Tin nhắn <a href="javascript:void(0)" class="action-link" onclick="xoaTinNhan()">Xóa tin nhắn</a>
-                    </label>
-                    <textarea asp-for="TinNhan" id="TinNhan" class="form-control message-box" rows="11"></textarea>
+            <!-- Hàng 2: Nhập nội dung tin nhắn -->
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="form-label fw-bold m-0">2. Nội dung khách đánh <span class="text-danger">*</span></label>
+                    <a href="javascript:void(0)" class="text-muted small text-decoration-underline" onclick="xoaTinNhan()">Xóa nội dung</a>
                 </div>
+                <textarea asp-for="TinNhan" id="TinNhan" class="form-control" rows="7"
+                          placeholder="VD: đài chính 12 30 40 bao 10n&#10;Hoặc: mb 33 17 da 5n" required></textarea>
+                <div class="form-text text-muted small mt-1" id="goiYMien">
+                    * Hệ thống sẽ tự chuyển miền nếu nội dung có ghi tên miền/đài khác.
+                </div>
+            </div>
 
-                <div class="d-grid gap-2 mt-4">
-                    <button type="submit" name="actionType" value="TinhTien" class="btn btn-primary-custom">Tính tiền</button>
-                    <button type="submit" name="actionType" value="LuuTinNhan" class="btn btn-secondary-custom">Lưu tin nhắn</button>
-                </div>
-            </form>
+            <!-- Nút duy nhất: Dò Kết Quả -->
+            <div class="d-grid mt-3">
+                <button type="submit" class="btn btn-primary btn-lg fw-bold shadow-sm">
+                    Dò Kết Quả
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- POPUP CHỌN MIỀN -->
+<div class="modal fade" id="modalChonMienDo" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content rounded-4 shadow border-0">
+            <div class="list-group list-group-flush rounded-4">
+                <label class="list-group-item d-flex justify-content-between align-items-center py-3 px-4" style="cursor: pointer;" data-bs-dismiss="modal" data-ma-mien="MB" data-ten-mien="Miền Bắc">
+                    <span class="fs-5">Miền Bắc</span>
+                    <input class="form-check-input fs-5 m-0" type="radio" name="radioMienDo" id="radDoMB">
+                </label>
+                <label class="list-group-item d-flex justify-content-between align-items-center py-3 px-4" style="cursor: pointer;" data-bs-dismiss="modal" data-ma-mien="MN" data-ten-mien="Miền Nam">
+                    <span class="fs-5">Miền Nam</span>
+                    <input class="form-check-input fs-5 m-0" type="radio" name="radioMienDo" id="radDoMN">
+                </label>
+                <label class="list-group-item d-flex justify-content-between align-items-center py-3 px-4" style="cursor: pointer;" data-bs-dismiss="modal" data-ma-mien="MT" data-ten-mien="Miền Trung">
+                    <span class="fs-5">Miền Trung</span>
+                    <input class="form-check-input fs-5 m-0" type="radio" name="radioMienDo" id="radDoMT">
+                </label>
+            </div>
         </div>
     </div>
+</div>
 
-    <script>
-        function xoaTinNhan() {
-            var txt = document.getElementById('TinNhan');
-            if (txt instanceof HTMLTextAreaElement) {
-                txt.value = '';
-                txt.focus();
-            }
+<script>
+    var maMienChon = "@mienHienTai";
+    var tenMienChon = "@Html.Raw(tenMienHienThi)";
+
+    function capNhatGiaoDienMien() {
+        var inputMien = document.getElementById("inputMienDo");
+        var hienThiMien = document.getElementById("hienThiMienDo");
+
+        if (inputMien instanceof HTMLInputElement) inputMien.value = maMienChon;
+        if (hienThiMien) hienThiMien.innerText = tenMienChon;
+
+        var radMB = document.getElementById("radDoMB");
+        var radMN = document.getElementById("radDoMN");
+        var radMT = document.getElementById("radDoMT");
+        if (radMB instanceof HTMLInputElement) radMB.checked = (maMienChon === "MB");
+        if (radMN instanceof HTMLInputElement) radMN.checked = (maMienChon === "MN");
+        if (radMT instanceof HTMLInputElement) radMT.checked = (maMienChon === "MT");
+    }
+
+    document.querySelectorAll("[data-ma-mien]").forEach(function (el) {
+        el.addEventListener("click", function () {
+            maMienChon = el.getAttribute("data-ma-mien") || "MN";
+            tenMienChon = el.getAttribute("data-ten-mien") || "Miền Nam";
+            capNhatGiaoDienMien();
+        });
+    });
+
+    capNhatGiaoDienMien();
+
+    function xoaTinNhan() {
+        var txt = document.getElementById("TinNhan");
+        if (txt instanceof HTMLTextAreaElement) {
+            txt.value = "";
+            txt.focus();
         }
-    </script>
-</body>
-</html>
+    }
+
+    var oTinNhan = document.getElementById("TinNhan");
+    if (oTinNhan instanceof HTMLTextAreaElement) {
+        oTinNhan.addEventListener("input", function () {
+            var goiYEl = document.getElementById("goiYMien");
+            if (!(this instanceof HTMLTextAreaElement)) return;
+
+            var text = this.value.toLowerCase();
+
+            if (/\b(mb|miền bắc|mien bac|hn|ha noi|hà nội|qn|quang ninh|bn|bac ninh|hp|hai phong|nd|nam dinh|tb|thai binh)\b/.test(text)) {
+                if (maMienChon !== "MB") {
+                    maMienChon = "MB";
+                    tenMienChon = "Miền Bắc";
+                    capNhatGiaoDienMien();
+                    if (goiYEl) goiYEl.innerText = "⚡ Đã tự động chuyển sang Miền Bắc theo nội dung!";
+                }
+            } else if (/\b(mt|miền trung|mien trung|py|phu yen|phú yên|hue|huế|dnang|da nang|đà nẵng|kh|khanh hoa|khánh hòa|bdi|binh dinh|bình định|qb|quang binh|quảng bình|qt|quang tri|quảng trị|gl|gia lai|nt|ninh thuan|ninh thuận|qng|quang ngai|quảng ngãi|dno|dak nong|đắk nông|kt|kon tum|dlk|dak lak|đắk lắk|qna|quang nam|quảng nam)\b/.test(text)) {
+                if (maMienChon !== "MT") {
+                    maMienChon = "MT";
+                    tenMienChon = "Miền Trung";
+                    capNhatGiaoDienMien();
+                    if (goiYEl) goiYEl.innerText = "⚡ Đã tự động chuyển sang Miền Trung theo nội dung!";
+                }
+            } else if (/\b(mn|miền nam|mien nam|tp|hcm|dt|đt|dong thap|đồng tháp|cm|ca mau|cà mau|bt|ben tre|bến tre|vt|vung tau|vũng tàu|bl|bac lieu|bạc liêu|dn|đn|dong nai|đồng nai|ct|can tho|cần thơ|st|soc trang|sóc trăng|tn|tay ninh|tây ninh|ag|an giang|bth|binh thuan|bình thuận|vl|vinh long|vĩnh long|bd|binh duong|bình dương|tv|tra vinh|trà vinh|la|long an|bp|binh phuoc|bình phước|hg|hau giang|hậu giang|tg|tien giang|tiền giang|kg|kien giang|kiên giang|dl|đl|da lat|đà lạt)\b/.test(text)) {
+                if (maMienChon !== "MN") {
+                    maMienChon = "MN";
+                    tenMienChon = "Miền Nam";
+                    capNhatGiaoDienMien();
+                    if (goiYEl) goiYEl.innerText = "⚡ Đã tự động chuyển sang Miền Nam theo nội dung!";
+                }
+            }
+        });
+    }
+</script>

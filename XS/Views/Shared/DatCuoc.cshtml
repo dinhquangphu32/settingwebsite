@@ -1,0 +1,330 @@
+﻿@model KhachHang
+@{
+    ViewData["Title"] = "Nhập đơn đánh đề";
+    var lichSu5Ngay = ViewBag.LichSu as List<KhachHang>;
+}
+
+<div class="container mt-4" style="max-width: 850px;">
+    <h3 class="mb-3 text-primary">Ghi Đơn Khách Đánh</h3>
+
+    @if (TempData["ThongBao"] != null)
+    {
+        <div class="alert alert-success">@TempData["ThongBao"]</div>
+    }
+    @if (TempData["Loi"] != null || ViewBag.Loi != null)
+    {
+        <div class="alert alert-danger">@(TempData["Loi"] ?? ViewBag.Loi)</div>
+    }
+
+    <form asp-controller="ControllerXS" asp-action="DatCuoc" method="post" class="card p-4 shadow-sm">
+        <div class="row mb-3">
+            <!-- Miền mua -->
+            <div class="col-md-6 mb-2 mb-md-0">
+                <label class="form-label fw-bold">Miền mua</label>
+                <input type="hidden" asp-for="Mien" id="inputMien" value="Miền Nam" />
+                <button type="button" class="form-select text-start fw-semibold bg-white" data-bs-toggle="modal" data-bs-target="#modalChonMien">
+                    <span id="hienThiMien">Miền Nam</span>
+                </button>
+            </div>
+
+            <!-- Ngày mua & Thứ hiện tại -->
+            <div class="col-md-6">
+                <label class="form-label fw-bold">Ngày mua (Hôm nay)</label>
+                <input type="text" id="hienThiNgayThu" class="form-control bg-light fw-semibold" value="@DateTime.Now.ToString("dd/MM/yyyy")" readonly />
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <!-- Tên khách -->
+            <div class="col-md-6 mb-2 mb-md-0">
+                <label class="form-label fw-bold">Tên khách hàng <span class="text-danger">*</span></label>
+                <input asp-for="TenKhach" class="form-control" placeholder="Nhập tên khách..." required />
+            </div>
+
+            <!-- Tỉnh/Đài tự động lọc theo Miền & Thứ -->
+            <div class="col-md-6" id="khungTinhThem">
+                <label class="form-label fw-bold">Tỉnh / Đài <span class="text-muted fw-normal">(Tùy chọn)</span></label>
+                <select asp-for="Tinh" id="selectTinhThem" class="form-select">
+                    <option value="">-- Tất cả / Tự dò theo nội dung --</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Nội dung đánh -->
+        <div class="mb-3">
+            <label class="form-label fw-bold">Nội dung đánh đề <span class="text-danger">*</span></label>
+            <textarea asp-for="NoiDung" class="form-control" rows="3" placeholder="VD: Bao lô 37 - 73 đầu đuôi..." required></textarea>
+        </div>
+
+        <!-- Số tiền mua -->
+        <div class="mb-3">
+            <label class="form-label fw-bold">Số tiền mua (VNĐ) <span class="text-danger">*</span></label>
+            <input asp-for="SoTien" type="number" min="1000" step="1000" class="form-control" placeholder="VD: 50000" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 fw-bold">Xác Nhận Lưu Đơn</button>
+    </form>
+
+    <!-- Bảng lịch sử 5 ngày gần nhất -->
+    <h5 class="mt-5 mb-3">Lịch sử đánh (Tự xóa sau 5 ngày)</h5>
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Ngày / Giờ</th>
+                    <th>Khách</th>
+                    <th>Miền / Đài</th>
+                    <th>Nội dung</th>
+                    <th class="text-end">Tiền mua</th>
+                    <th class="text-center" style="width: 130px;">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (lichSu5Ngay != null && lichSu5Ngay.Any())
+                {
+                    foreach (var item in lichSu5Ngay)
+                    {
+                        <tr>
+                            <td>@item.NgayMua.ToString("dd/MM") - @item.GioMua</td>
+                            <td class="fw-semibold">@item.TenKhach</td>
+                            <td>@item.Mien @(!string.IsNullOrWhiteSpace(item.Tinh) ? $"({item.Tinh})" : "")</td>
+                            <td>@item.NoiDung</td>
+                            <td class="text-end fw-bold text-primary">@item.SoTien.ToString("N0") đ</td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-sm btn-warning fw-semibold btn-sua-don"
+                                        data-bs-toggle="modal" data-bs-target="#modalSuaDon"
+                                        data-id="@item.Id"
+                                        data-ten="@item.TenKhach"
+                                        data-mien="@item.Mien"
+                                        data-tinh="@item.Tinh"
+                                        data-noidung="@item.NoiDung"
+                                        data-tien="@((long)item.SoTien)">
+                                    Sửa
+                                </button>
+                                <form asp-controller="ControllerXS" asp-action="XoaDon" method="post" class="d-inline" onsubmit="return confirm('Xóa đơn của khách @item.TenKhach?');">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <button type="submit" class="btn btn-sm btn-danger fw-semibold">Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="6" class="text-center text-muted">Chưa có dữ liệu trong 5 ngày qua</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- POPUP CHỌN MIỀN -->
+<div class="modal fade" id="modalChonMien" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content rounded-4 shadow border-0">
+            <div class="list-group list-group-flush rounded-4">
+                <label class="list-group-item d-flex justify-content-between align-items-center py-3 px-4" style="cursor: pointer;" data-bs-dismiss="modal" data-mien="Miền Bắc">
+                    <span class="fs-5">Miền Bắc</span>
+                    <input class="form-check-input fs-5 m-0" type="radio" name="radioMien" id="radMB">
+                </label>
+                <label class="list-group-item d-flex justify-content-between align-items-center py-3 px-4" style="cursor: pointer;" data-bs-dismiss="modal" data-mien="Miền Nam">
+                    <span class="fs-5">Miền Nam</span>
+                    <input class="form-check-input fs-5 m-0" type="radio" name="radioMien" id="radMN" checked>
+                </label>
+                <label class="list-group-item d-flex justify-content-between align-items-center py-3 px-4" style="cursor: pointer;" data-bs-dismiss="modal" data-mien="Miền Trung">
+                    <span class="fs-5">Miền Trung</span>
+                    <input class="form-check-input fs-5 m-0" type="radio" name="radioMien" id="radMT">
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- POPUP SỬA ĐƠN -->
+<div class="modal fade" id="modalSuaDon" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form asp-controller="ControllerXS" asp-action="SuaDon" method="post" class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title fw-bold">Sửa Thông Tin Đơn Đánh</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="id" id="suaId" />
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Tên khách hàng <span class="text-danger">*</span></label>
+                        <input type="text" name="tenKhach" id="suaTen" class="form-control" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Miền</label>
+                        <select name="mien" id="suaMien" class="form-select">
+                            <option value="Miền Nam">Miền Nam</option>
+                            <option value="Miền Trung">Miền Trung</option>
+                            <option value="Miền Bắc">Miền Bắc</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-3" id="khungTinhSua">
+                    <label class="form-label fw-bold">Tỉnh / Đài <span class="text-muted fw-normal">(Tùy chọn)</span></label>
+                    <select name="tinh" id="suaTinh" class="form-select">
+                        <option value="">-- Tất cả / Tự dò theo nội dung --</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Nội dung đánh <span class="text-danger">*</span></label>
+                    <textarea name="noiDung" id="suaNoiDung" class="form-control" rows="3" required></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Số tiền mua (VNĐ) <span class="text-danger">*</span></label>
+                    <input type="number" name="soTien" id="suaTien" min="1000" step="1000" class="form-control" required />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-warning fw-bold">Lưu Thay Đổi</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    var tenThuTrongTuan = ["Chủ Nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"];
+    var thuHomNay = new Date().getDay();
+
+    var oNgayThu = document.getElementById("hienThiNgayThu");
+    if (oNgayThu instanceof HTMLInputElement) {
+        oNgayThu.value = oNgayThu.value + " (" + tenThuTrongTuan[thuHomNay] + ")";
+    }
+
+    // Mảng lịch cố định 7 ngày (Index 0 = Chủ Nhật, 1 = Thứ 2 ... 6 = Thứ 7)
+    var lichMienNam = [
+        [{ tinh: "Tiền Giang", vaiTro: "Đài chính" }, { tinh: "Kiên Giang", vaiTro: "Đài phụ" }, { tinh: "Đà Lạt", vaiTro: "Đài ba" }],
+        [{ tinh: "TP HCM", vaiTro: "Đài chính" }, { tinh: "Đồng Tháp", vaiTro: "Đài phụ" }, { tinh: "Cà Mau", vaiTro: "Đài ba" }],
+        [{ tinh: "Bến Tre", vaiTro: "Đài chính" }, { tinh: "Vũng Tàu", vaiTro: "Đài phụ" }, { tinh: "Bạc Liêu", vaiTro: "Đài ba" }],
+        [{ tinh: "Đồng Nai", vaiTro: "Đài chính" }, { tinh: "Cần Thơ", vaiTro: "Đài phụ" }, { tinh: "Sóc Trăng", vaiTro: "Đài ba" }],
+        [{ tinh: "Tây Ninh", vaiTro: "Đài chính" }, { tinh: "An Giang", vaiTro: "Đài phụ" }, { tinh: "Bình Thuận", vaiTro: "Đài ba" }],
+        [{ tinh: "Vĩnh Long", vaiTro: "Đài chính" }, { tinh: "Bình Dương", vaiTro: "Đài phụ" }, { tinh: "Trà Vinh", vaiTro: "Đài ba" }],
+        [{ tinh: "TP HCM", vaiTro: "Đài chính" }, { tinh: "Long An", vaiTro: "Đài phụ" }, { tinh: "Bình Phước", vaiTro: "Đài ba" }, { tinh: "Hậu Giang", vaiTro: "Đài 4 / Đài cuối" }]
+    ];
+
+    var lichMienTrung = [
+        [{ tinh: "Khánh Hòa", vaiTro: "Đài chính" }, { tinh: "Kon Tum", vaiTro: "Đài phụ" }, { tinh: "Huế", vaiTro: "Đài ba" }],
+        [{ tinh: "Phú Yên", vaiTro: "Đài chính" }, { tinh: "Huế", vaiTro: "Đài phụ" }],
+        [{ tinh: "Đắk Lắk", vaiTro: "Đài chính" }, { tinh: "Quảng Nam", vaiTro: "Đài phụ" }],
+        [{ tinh: "Đà Nẵng", vaiTro: "Đài chính" }, { tinh: "Khánh Hòa", vaiTro: "Đài phụ" }],
+        [{ tinh: "Quảng Bình", vaiTro: "Đài chính" }, { tinh: "Bình Định", vaiTro: "Đài phụ" }, { tinh: "Quảng Trị", vaiTro: "Đài ba" }],
+        [{ tinh: "Gia Lai", vaiTro: "Đài chính" }, { tinh: "Ninh Thuận", vaiTro: "Đài phụ" }],
+        [{ tinh: "Đà Nẵng", vaiTro: "Đài chính" }, { tinh: "Quảng Ngãi", vaiTro: "Đài phụ" }, { tinh: "Đắk Nông", vaiTro: "Đài ba" }]
+    ];
+
+    var targetSelectEl = document.getElementById("selectTinhThem");
+    var targetMien = "Miền Nam";
+    var targetGiaTriCu = "";
+
+    function napDanhSachTinh() {
+        if (!(targetSelectEl instanceof HTMLSelectElement)) return;
+        targetSelectEl.innerHTML = '<option value="">-- Tất cả / Tự dò theo nội dung --</option>';
+
+        var dsDai = targetMien === "Miền Nam" ? lichMienNam[thuHomNay] : (targetMien === "Miền Trung" ? lichMienTrung[thuHomNay] : null);
+        if (!dsDai) return;
+
+        for (var i = 0; i < dsDai.length; i++) {
+            var opt = document.createElement("option");
+            opt.value = dsDai[i].tinh;
+            opt.text = dsDai[i].tinh + " (" + dsDai[i].vaiTro + ")";
+            if (dsDai[i].tinh === targetGiaTriCu) {
+                opt.selected = true;
+            }
+            targetSelectEl.appendChild(opt);
+        }
+    }
+
+    var mienDangChon = "Miền Nam";
+
+    function xuLyChonMien() {
+        var inputMien = document.getElementById("inputMien");
+        var hienThiMien = document.getElementById("hienThiMien");
+        var khungTinh = document.getElementById("khungTinhThem");
+        var selectTinh = document.getElementById("selectTinhThem");
+
+        if (inputMien instanceof HTMLInputElement) inputMien.value = mienDangChon;
+        if (hienThiMien) hienThiMien.innerText = mienDangChon;
+
+        var radMB = document.getElementById("radMB");
+        var radMN = document.getElementById("radMN");
+        var radMT = document.getElementById("radMT");
+        if (radMB instanceof HTMLInputElement) radMB.checked = (mienDangChon === "Miền Bắc");
+        if (radMN instanceof HTMLInputElement) radMN.checked = (mienDangChon === "Miền Nam");
+        if (radMT instanceof HTMLInputElement) radMT.checked = (mienDangChon === "Miền Trung");
+
+        if (khungTinh && selectTinh instanceof HTMLSelectElement) {
+            if (mienDangChon === "Miền Bắc") {
+                khungTinh.style.display = "none";
+                selectTinh.value = "";
+            } else {
+                khungTinh.style.display = "block";
+                targetSelectEl = selectTinh;
+                targetMien = mienDangChon;
+                targetGiaTriCu = "";
+                napDanhSachTinh();
+            }
+        }
+    }
+
+    document.querySelectorAll("[data-mien]").forEach(function (el) {
+        el.addEventListener("click", function () {
+            mienDangChon = el.getAttribute("data-mien") || "Miền Nam";
+            xuLyChonMien();
+        });
+    });
+
+    xuLyChonMien();
+
+    var giaTriTinhSuaCu = "";
+
+    function anHienTinhSua() {
+        var mienEl = document.getElementById("suaMien");
+        var khungTinh = document.getElementById("khungTinhSua");
+        var tinhEl = document.getElementById("suaTinh");
+
+        if (mienEl instanceof HTMLSelectElement && khungTinh && tinhEl instanceof HTMLSelectElement) {
+            if (mienEl.value === "Miền Bắc") {
+                khungTinh.style.display = "none";
+                tinhEl.value = "";
+            } else {
+                khungTinh.style.display = "block";
+                targetSelectEl = tinhEl;
+                targetMien = mienEl.value;
+                targetGiaTriCu = giaTriTinhSuaCu;
+                napDanhSachTinh();
+            }
+        }
+    }
+
+    var suaMienSelect = document.getElementById("suaMien");
+    if (suaMienSelect) {
+        suaMienSelect.addEventListener("change", function () {
+            giaTriTinhSuaCu = "";
+            anHienTinhSua();
+        });
+    }
+
+    document.querySelectorAll(".btn-sua-don").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var idEl = document.getElementById("suaId");
+            var tenEl = document.getElementById("suaTen");
+            var mienEl = document.getElementById("suaMien");
+            var noiDungEl = document.getElementById("suaNoiDung");
+            var tienEl = document.getElementById("suaTien");
+
+            if (idEl instanceof HTMLInputElement) idEl.value = btn.getAttribute("data-id") || "";
+            if (tenEl instanceof HTMLInputElement) tenEl.value = btn.getAttribute("data-ten") || "";
+            if (mienEl instanceof HTMLSelectElement) mienEl.value = btn.getAttribute("data-mien") || "Miền Nam";
+            if (noiDungEl instanceof HTMLTextAreaElement) noiDungEl.value = btn.getAttribute("data-noidung") || "";
+            if (tienEl instanceof HTMLInputElement) tienEl.value = btn.getAttribute("data-tien") || "0";
+
+            giaTriTinhSuaCu = btn.getAttribute("data-tinh") || "";
+            anHienTinhSua();
+        });
+    });
+</script>

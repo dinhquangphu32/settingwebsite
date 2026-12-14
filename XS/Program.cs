@@ -1,4 +1,11 @@
+using Microsoft.EntityFrameworkCore;
+using XS.Models;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// Thêm kết nối SQL Server
+builder.Services.AddDbContext<QlxsContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddControllersWithViews();
 

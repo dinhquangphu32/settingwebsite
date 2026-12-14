@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,39 +9,38 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/XS.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">XS</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
+<body class="bg-light">
+    <header class="bg-white border-bottom shadow-sm sticky-top py-2 mb-3">
+        <div class="container d-flex justify-content-center">
+            <div class="btn-group shadow-sm rounded-pill p-1 bg-light border" role="group">
+                <a class="btn btn-sm rounded-pill px-3 fw-bold @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "btn-primary text-white" : "text-dark")"
+                   asp-controller="ControllerXS" asp-action="Index">
+                    Dò kết quả
+                </a>
+                <a class="btn btn-sm rounded-pill px-3 fw-bold @(ViewContext.RouteData.Values["action"]?.ToString() == "DatCuoc" ? "btn-primary text-white" : "text-dark")"
+                   asp-controller="ControllerXS" asp-action="DatCuoc">
+                    Ghi Đơn
+                </a>
+                <a class="btn btn-sm rounded-pill px-3 fw-bold @(ViewContext.RouteData.Values["action"]?.ToString() == "KetQua" ? "btn-primary text-white" : "text-dark")"
+                   asp-controller="ControllerXS" asp-action="KetQua">
+                    Kết Quả XS
+                </a>
             </div>
-        </nav>
+        </div>
     </header>
+
     <div class="container">
-        <main role="main" class="pb-3">
+        <main role="main" class="pb-4">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - XS - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <footer class="border-top footer text-muted bg-white py-2 mt-4">
+        <div class="container text-center small">
+            &copy; 2026 - Hệ Thống Quản Lý Xổ Số
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
